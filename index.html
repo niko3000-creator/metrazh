@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МЕТРАЖ — оснащение офиса мебелью: расчёт, срок, допуск к закупке</title>
+<meta name="description" content="Считаем состав офиса по числу сотрудников и площади: спецификация, сумма, дата готовности. Мебель с реестровой записью ГИСП для закупок по 44-ФЗ и 223-ФЗ.">
+<style>
+:root{
+  --paper:#F4F1EA;
+  --paper-2:#FBFAF6;
+  --ink:#1C1B18;
+  --ink-2:#4A4740;
+  --ink-3:#7A756B;
+  --blue:#2B4C7E;
+  --blue-2:#E7ECF4;
+  --terra:#C9622A;
+  --terra-2:#F6E8DF;
+  --line:#CFC9BB;
+  --line-2:#E3DED2;
+  --ok:#2F6B45;
+  --ok-2:#E4EFE7;
+  --warn:#9A3412;
+  --warn-2:#FBE8E0;
+  --grid-thin:rgba(28,27,24,.055);
+  --grid-thick:rgba(28,27,24,.10);
+  --gut:20px;
+  --rad:3px;
+  --f-head:"Arial Narrow","Roboto Condensed","Helvetica Neue Condensed",
+           "Liberation Sans Narrow",system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,"Cascadia Mono","Consolas","DejaVu Sans Mono",monospace;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  font-family:var(--f-body);
+  font-size:16px;
+  line-height:1.55;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-thick) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-thick) 1px,transparent 1px),
+    linear-gradient(var(--grid-thin) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-thin) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  background-position:0 0,0 0,0 0,0 0;
+}
+
+img,svg{max-width:100%}
+
+h1,h2,h3,h4{
+  font-family:var(--f-head);
+  font-weight:700;
+  line-height:1.08;
+  letter-spacing:.005em;
+  margin:0;
+  text-transform:uppercase;
+}
+h1{font-size:clamp(30px,6.4vw,58px)}
+h2{font-size:clamp(24px,4.4vw,40px)}
+h3{font-size:clamp(17px,2.4vw,21px);text-transform:none;letter-spacing:0}
+p{margin:0}
+
+a{color:var(--blue)}
+
+/* ---------- каркас ---------- */
+.wrap{
+  width:100%;
+  max-width:1180px;
+  margin-inline:auto;
+  padding-inline:var(--gut);
+}
+.sect{padding-block:clamp(44px,7vw,84px)}
+.sect--tight{padding-block:clamp(32px,5vw,56px)}
+.sect--paper{
+  background:var(--paper-2);
+  border-block:1px solid var(--line);
+}
+
+/* номер листа у секции — как позиция на чертеже */
+.sect-head{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:14px;
+  align-items:start;
+  margin-bottom:clamp(20px,3vw,32px);
+}
+.sect-num{
+  font-family:var(--f-mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  color:var(--blue);
+  border:1px solid var(--blue);
+  border-radius:var(--rad);
+  padding:4px 8px;
+  background:var(--paper-2);
+  white-space:nowrap;
+  margin-top:6px;
+}
+.sect-head p{color:var(--ink-2);max-width:70ch;margin-top:10px}
+
+/* ---------- размерная линия ---------- */
+.dim{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+  height:22px;
+  margin:0;
+}
+.dim i{
+  display:block;
+  height:1px;
+  background:var(--blue);
+  position:relative;
+}
+.dim i::before,.dim i::after{
+  content:"";
+  position:absolute;
+  top:-6px;
+  width:1px;
+  height:13px;
+  background:var(--blue);
+}
+.dim i::before{left:0}
+.dim i::after{right:0}
+
+/* ---------- шапка ---------- */
+.top{
+  border-bottom:1px solid var(--line);
+  background:rgba(251,250,246,.92);
+  position:sticky;
+  top:0;
+  z-index:40;
+  backdrop-filter:blur(6px);
+}
+.top-in{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px;
+  align-items:center;
+  min-height:62px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  text-decoration:none;
+  color:var(--ink);
+}
+.logo b{
+  font-family:var(--f-head);
+  font-size:22px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.logo span{
+  font-family:var(--f-mono);
+  font-size:10px;
+  color:var(--ink-3);
+  letter-spacing:.08em;
+  display:block;
+  line-height:1.2;
+}
+.top-nav{
+  display:flex;
+  gap:18px;
+  justify-content:center;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.top-nav::-webkit-scrollbar{display:none}
+.top-nav a{
+  flex:0 0 auto;
+  font-size:14px;
+  color:var(--ink-2);
+  text-decoration:none;
+  padding:6px 0;
+  border-bottom:2px solid transparent;
+}
+.top-nav a:hover{color:var(--ink);border-bottom-color:var(--terra)}
+.top-tel{
+  font-family:var(--f-mono);
+  font-size:14px;
+  color:var(--ink);
+  text-decoration:none;
+  white-space:nowrap;
+}
+
+/* ---------- кнопки ---------- */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:48px;
+  padding:12px 22px;
+  border:1px solid var(--ink);
+  border-radius:var(--rad);
+  background:var(--ink);
+  color:var(--paper-2);
+  font:600 15px/1.2 var(--f-body);
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.btn:hover{background:var(--terra);border-color:var(--terra)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--ghost:hover{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
+.btn--wide{width:100%}
+
+/* ---------- поля ---------- */
+.field{display:grid;gap:6px}
+.field>label{
+  font-size:13px;
+  color:var(--ink-2);
+  font-weight:600;
+}
+.field .hint{font-size:12px;color:var(--ink-3)}
+input[type=text],input[type=tel],input[type=email],input[type=number],select,textarea{
+  width:100%;
+  min-height:48px;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  color:var(--ink);
+  font:15px/1.4 var(--f-body);
+}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{
+  outline:2px solid var(--blue);
+  outline-offset:1px;
+  border-color:var(--blue);
+}
+.field.is-bad input,.field.is-bad textarea{border-color:var(--warn)}
+.err{font-size:12.5px;color:var(--warn);font-weight:600}
+
+/* счётчик количества */
+.count{
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr) 48px;
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  overflow:hidden;
+  background:var(--paper-2);
+}
+.count button{
+  min-height:48px;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  font:400 22px/1 var(--f-body);
+  cursor:pointer;
+}
+.count button:hover{background:var(--line-2)}
+.count input{
+  border:0;
+  border-inline:1px solid var(--line);
+  border-radius:0;
+  text-align:center;
+  font-family:var(--f-mono);
+  font-size:16px;
+  -moz-appearance:textfield;
+}
+.count input::-webkit-outer-spin-button,
+.count input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* переключатель класса */
+.segm{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.segm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.segm label{
+  display:grid;
+  gap:3px;
+  align-content:start;
+  min-height:48px;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  cursor:pointer;
+  font-size:14px;
+}
+.segm label span{font-size:12px;color:var(--ink-3)}
+.segm input{position:absolute;opacity:0;width:0;height:0}
+.segm label:has(input:checked){
+  border-color:var(--ink);
+  background:var(--ink);
+  color:var(--paper-2);
+  box-shadow:inset 0 0 0 1px var(--ink);
+}
+.segm label:has(input:checked) span{color:rgba(244,241,234,.72)}
+.segm label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---------- карточки ---------- */
+.card{
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  padding:clamp(16px,2.4vw,22px);
+}
+.card--flat{background:transparent}
+
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--f-mono);
+  font-size:11px;
+  letter-spacing:.05em;
+  padding:3px 7px;
+  border-radius:var(--rad);
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink-2);
+  white-space:nowrap;
+}
+.tag--ok{background:var(--ok-2);border-color:#BBD5C5;color:var(--ok)}
+.tag--blue{background:var(--blue-2);border-color:#C2D0E6;color:var(--blue)}
+.tag--terra{background:var(--terra-2);border-color:#E8C7B2;color:var(--terra)}
+
+.note{
+  border-left:3px solid var(--blue);
+  padding:12px 14px;
+  background:var(--blue-2);
+  border-radius:0 var(--rad) var(--rad) 0;
+  font-size:14px;
+  color:var(--ink-2);
+}
+.note--warn{border-left-color:var(--warn);background:var(--warn-2);color:var(--warn)}
+.note--ok{border-left-color:var(--ok);background:var(--ok-2);color:var(--ok)}
+.note b{color:inherit}
+
+.mono{font-family:var(--f-mono)}
+.small{font-size:13px;color:var(--ink-3)}
+.lead{font-size:clamp(16px,1.9vw,18.5px);color:var(--ink-2)}
+</style>
+<style>
+/* ---------- первый экран ---------- */
+.hero{padding-block:clamp(34px,5.5vw,70px)}
+.hero-in{
+  display:grid;
+  gap:clamp(24px,4vw,44px);
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+}
+@media(min-width:940px){
+  .hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+}
+.hero-kick{
+  font-family:var(--f-mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  color:var(--terra);
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.hero h1{margin-bottom:16px}
+.hero h1 em{font-style:normal;color:var(--terra)}
+.hero-cta{
+  display:grid;
+  gap:10px;
+  grid-template-columns:minmax(0,1fr);
+  margin-top:24px;
+  max-width:460px;
+}
+@media(min-width:520px){.hero-cta{grid-template-columns:auto auto;justify-content:start}}
+.hero-facts{
+  display:grid;
+  gap:1px;
+  grid-template-columns:minmax(0,1fr);
+  margin-top:28px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  overflow:hidden;
+}
+@media(min-width:620px){.hero-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hero-facts div{background:var(--paper-2);padding:14px 16px}
+.hero-facts b{
+  display:block;
+  font-family:var(--f-head);
+  font-size:26px;
+  line-height:1;
+  margin-bottom:5px;
+}
+.hero-facts span{font-size:13px;color:var(--ink-3);display:block}
+.hero-plan{
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  padding:14px;
+  overflow:hidden;
+}
+.hero-plan figcaption{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  font-family:var(--f-mono);
+  font-size:11px;
+  color:var(--ink-3);
+  letter-spacing:.06em;
+  margin-top:10px;
+  border-top:1px solid var(--line-2);
+  padding-top:9px;
+}
+
+/* ---------- калькулятор ---------- */
+.calc{
+  display:grid;
+  gap:clamp(16px,2.4vw,24px);
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+}
+@media(min-width:960px){
+  .calc{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+}
+.calc-panel{position:relative}
+@media(min-width:960px){
+  .calc-out{position:sticky;top:78px}
+}
+.calc-row{
+  display:grid;
+  gap:14px;
+  grid-template-columns:minmax(0,1fr);
+  margin-bottom:18px;
+}
+@media(min-width:560px){.calc-row--2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calc-sub{
+  font-family:var(--f-mono);
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  border-bottom:1px solid var(--line-2);
+  padding-bottom:7px;
+  margin-bottom:14px;
+}
+.zones{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zone{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:8px;
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  padding:12px;
+}
+.zone b{font-size:14.5px;font-weight:600;display:block}
+.zone .small{margin-top:2px}
+
+/* спецификация */
+.spec{width:100%;border-collapse:collapse;font-size:14px}
+.spec th{
+  text-align:left;
+  font-family:var(--f-mono);
+  font-size:10.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  font-weight:400;
+  padding:0 8px 8px 0;
+  border-bottom:1px solid var(--line);
+}
+.spec th:last-child,.spec td:last-child{text-align:right;padding-right:0}
+.spec th:nth-child(2),.spec td:nth-child(2){text-align:center;width:56px}
+.spec td{
+  padding:9px 8px 9px 0;
+  border-bottom:1px solid var(--line-2);
+  vertical-align:top;
+}
+.spec td:first-child{padding-left:0}
+.spec .num{font-family:var(--f-mono);white-space:nowrap}
+.spec-name b{font-weight:600;display:block;font-size:14px}
+.spec-name .tag{margin-top:5px}
+.spec-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.spec-total{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:10px;
+  align-items:baseline;
+  padding-top:14px;
+  margin-top:4px;
+  border-top:2px solid var(--ink);
+}
+.spec-total b{font-family:var(--f-head);font-size:clamp(24px,3.6vw,34px);line-height:1}
+.spec-total span{font-size:14px;color:var(--ink-2)}
+
+.ready{
+  display:grid;
+  gap:12px;
+  grid-template-columns:minmax(0,1fr);
+  margin-top:16px;
+}
+@media(min-width:520px){.ready{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ready div{
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper);
+  padding:12px 14px;
+}
+.ready .k{
+  font-family:var(--f-mono);
+  font-size:10.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  display:block;
+  margin-bottom:4px;
+}
+.ready .v{font-family:var(--f-head);font-size:22px;line-height:1.1;display:block}
+.ready .v small{
+  display:block;
+  font-family:var(--f-body);
+  font-size:12.5px;
+  color:var(--ink-3);
+  font-weight:400;
+  margin-top:4px;
+}
+</style>
+<style>
+/* ---------- норматив ---------- */
+.norms{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.norms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.norms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.norm{
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  padding:16px;
+  display:grid;
+  align-content:start;
+  gap:6px;
+}
+.norm b{
+  font-family:var(--f-head);
+  font-size:clamp(22px,3vw,28px);
+  line-height:1;
+  color:var(--blue);
+}
+.norm .t{font-weight:600;font-size:15px}
+.norm .s{font-size:13.5px;color:var(--ink-2)}
+.norm .src{
+  font-family:var(--f-mono);
+  font-size:10.5px;
+  color:var(--ink-3);
+  letter-spacing:.04em;
+  border-top:1px solid var(--line-2);
+  padding-top:8px;
+  margin-top:4px;
+}
+
+/* ---------- этапы поставки ---------- */
+.steps{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line)}}
+.step{
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  padding:16px;
+  display:grid;
+  align-content:start;
+  gap:7px;
+}
+@media(min-width:820px){.step{border:0}}
+@media(max-width:819px){.step + .step{border-top:0}}
+.step .n{
+  font-family:var(--f-mono);
+  font-size:11px;
+  letter-spacing:.1em;
+  color:var(--terra);
+}
+.step b{font-size:15.5px;font-weight:600;line-height:1.25}
+.step .d{
+  font-family:var(--f-head);
+  font-size:20px;
+  color:var(--blue);
+  line-height:1;
+}
+.step .s{font-size:13.5px;color:var(--ink-2)}
+.steps-scale{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  margin-top:14px;
+}
+.srok-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:760px){.srok-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- допуск к закупке ---------- */
+.zak{display:grid;gap:clamp(16px,2.4vw,24px);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.zak{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}
+.rule{display:grid;gap:12px}
+.rule li{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+  list-style:none;
+}
+.rule ol{margin:0;padding:0;display:grid;gap:12px}
+.rule .b{
+  font-family:var(--f-mono);
+  font-size:11px;
+  color:var(--blue);
+  border:1px solid var(--blue);
+  border-radius:var(--rad);
+  padding:3px 6px;
+  background:var(--blue-2);
+  white-space:nowrap;
+  margin-top:2px;
+}
+.rule .txt b{font-weight:600}
+.rule .txt{font-size:14.5px;color:var(--ink-2)}
+.pass-pick{display:grid;gap:8px;margin-bottom:16px}
+.pass-doc{display:grid;gap:9px;margin-top:14px}
+.pass-doc div{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:10px;
+  align-items:baseline;
+  font-size:14px;
+  padding-bottom:9px;
+  border-bottom:1px solid var(--line-2);
+}
+.pass-doc .k{
+  font-family:var(--f-mono);
+  font-size:10.5px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  min-width:96px;
+}
+.tz-lines{
+  font-family:var(--f-mono);
+  font-size:12.5px;
+  line-height:1.7;
+  background:var(--paper);
+  border:1px dashed var(--line);
+  border-radius:var(--rad);
+  padding:12px 14px;
+  margin-top:12px;
+  white-space:pre-wrap;
+  word-break:break-word;
+  color:var(--ink-2);
+}
+
+/* ---------- каталог ---------- */
+.cats{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cat{
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  padding:16px;
+  display:grid;
+  align-content:start;
+  gap:10px;
+}
+.cat h3{font-size:17px}
+.cat ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:13.5px;color:var(--ink-2)}
+.cat ul li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.cat ul li::before{content:"—";color:var(--line)}
+.cat-foot{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:10px;
+  align-items:baseline;
+  border-top:1px solid var(--line-2);
+  padding-top:11px;
+  margin-top:2px;
+}
+.cat-foot b{font-family:var(--f-head);font-size:20px;line-height:1;white-space:nowrap}
+.cat-foot .small{white-space:normal}
+
+/* ---------- объекты ---------- */
+.objs{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.objs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.obj{
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  background:var(--paper-2);
+  padding:16px;
+  display:grid;
+  align-content:start;
+  gap:12px;
+  overflow:hidden;
+}
+.obj-plan{
+  border:1px solid var(--line-2);
+  border-radius:var(--rad);
+  background:var(--paper);
+  padding:10px;
+}
+.obj h3{font-size:17px}
+.obj-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:420px){.obj-facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.obj-facts div{display:grid;gap:2px}
+.obj-facts .k{
+  font-family:var(--f-mono);
+  font-size:10px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.obj-facts .v{font-family:var(--f-head);font-size:19px;line-height:1}
+
+/* ---------- вопросы ---------- */
+.faq{display:grid;gap:0;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:14px;
+  align-items:center;
+  min-height:56px;
+  padding:14px 0;
+  cursor:pointer;
+  font-weight:600;
+  font-size:15.5px;
+  list-style:none;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"+";
+  font-family:var(--f-mono);
+  font-size:20px;
+  color:var(--terra);
+  line-height:1;
+}
+.faq details[open] summary::after{content:"–"}
+.faq summary:hover{color:var(--terra)}
+.faq .a{padding:0 0 18px;font-size:14.5px;color:var(--ink-2);max-width:82ch}
+.faq .a p + p{margin-top:9px}
+
+/* ---------- форма ---------- */
+.form-grid{display:grid;gap:clamp(16px,2.4vw,26px);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.form-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+.form-fields{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.form-fields--2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.agree{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:11px;
+  align-items:start;
+  font-size:13px;
+  color:var(--ink-3);
+  cursor:pointer;
+  padding:12px 0;
+  min-height:48px;
+}
+.agree.is-bad{color:var(--warn)}
+.agree input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
+.recap{display:grid;gap:9px}
+.recap .r{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:10px;
+  align-items:baseline;
+  font-size:14px;
+  padding-bottom:9px;
+  border-bottom:1px solid var(--line-2);
+}
+.recap .r .k{
+  font-family:var(--f-mono);
+  font-size:10.5px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  min-width:104px;
+}
+.recap .r .v{font-weight:600}
+.form-ok{display:grid;gap:12px;justify-items:start}
+
+/* ---------- спецификация на телефоне ----------
+   Таблица в четыре колонки на 360 px уезжает вправо, и первой за край
+   уходит сумма — самое важное число. Разворачиваем строку в столбик:
+   название, а под ним «кол-во × цена = сумма» одной строкой. */
+@media(max-width:600px){
+  .spec-scroll{overflow-x:visible}
+  .spec thead{display:none}
+  .spec,.spec tbody,.spec tr,.spec td{display:block}
+  .spec tr{padding:11px 0;border-bottom:1px solid var(--line-2)}
+  .spec td,.spec td:nth-child(2),.spec td:last-child{
+    border:0;padding:0;width:auto;text-align:left;
+  }
+  .spec td:nth-child(2),.spec td:nth-child(3),.spec td:last-child{
+    display:inline-block;font-family:var(--f-mono);font-size:13.5px;margin-top:7px;
+  }
+  .spec td:nth-child(2)::after{content:" ×";color:var(--ink-3)}
+  .spec td:nth-child(3)::after{content:" =";color:var(--ink-3)}
+  .spec td:nth-child(3){margin-left:5px}
+  .spec td:last-child{margin-left:5px;font-weight:600}
+}
+
+/* ---------- подвал ---------- */
+.foot{
+  border-top:1px solid var(--line);
+  background:var(--paper-2);
+  padding-block:clamp(28px,4vw,44px);
+  margin-top:clamp(28px,4vw,48px);
+}
+.stamp{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  overflow:hidden;
+}
+@media(min-width:560px){.stamp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.stamp{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stamp-cell{background:var(--paper-2);padding:12px 14px;display:grid;gap:3px;align-content:start}
+@media(min-width:900px){.stamp-cell--wide{grid-column:span 2}}
+.stamp .k{
+  font-family:var(--f-mono);
+  font-size:10px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.stamp b{font-size:14.5px;font-weight:600}
+.stamp a{color:var(--ink);text-decoration:none}
+.stamp a:hover{color:var(--terra)}
+.foot-bot{display:grid;gap:7px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" fill="none" stroke="#1C1B18" stroke-width="1.4"/>
+        <path d="M1.5 18.5h23M18.5 1.5v23" stroke="#1C1B18" stroke-width="1"/>
+        <path d="M4 15V6l4.5 5L13 6v9" fill="none" stroke="#C9622A" stroke-width="1.8"/>
+      </svg>
+      <span><b>Метраж</b>
+      <span>оснащение офиса</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Разделы">
+      <a href="#raschet">Расчёт</a>
+      <a href="#norma">Норматив</a>
+      <a href="#srok">Сроки</a>
+      <a href="#zakupka">44-ФЗ</a>
+      <a href="#katalog">Каталог</a>
+      <a href="#obiekty">Объекты</a>
+      <a href="#voprosy">Вопросы</a>
+    </nav>
+    <a class="top-tel" href="tel:+74951234567">+7 495 123-45-67</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <div class="hero-in">
+    <div>
+      <p class="hero-kick">Мебель для офиса — производство, поставка, монтаж</p>
+      <h1>Посчитайте офис <em>до звонка</em> менеджеру</h1>
+      <p class="lead">Введите штат, площадь и зоны — получите спецификацию
+        позициями, сумму и календарную дату, когда офисом можно пользоваться.
+        У каждой позиции видно, проходит ли она в закупку по 44-ФЗ.</p>
+
+      <div class="hero-cta">
+        <a class="btn" href="#raschet">Посчитать состав офиса</a>
+        <a class="btn btn--ghost" href="#zayavka">Запросить смету</a>
+      </div>
+
+      <div class="hero-facts">
+        <div>
+          <b>от 12 дней</b>
+          <span>производство серийных позиций</span>
+        </div>
+        <div>
+          <b>7 лет</b>
+          <span>гарантия на корпусную мебель</span>
+        </div>
+        <div>
+          <b>реестр ГИСП</b>
+          <span>записи на 41 позицию каталога</span>
+        </div>
+      </div>
+    </div>
+
+    <figure class="hero-plan">
+      <svg viewBox="0 0 520 356" role="img"
+           aria-label="Обмерный план офиса на 24 рабочих места с переговорной, кабинетом и кухней">
+        <defs>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"
+                   patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#CFC9BB" stroke-width="1.6"/>
+          </pattern>
+        </defs>
+
+        <!-- размерная линия сверху -->
+        <g stroke="#2B4C7E" stroke-width="1" fill="none">
+          <path d="M56 26h408"/>
+          <path d="M56 20v12M464 20v12M260 20v12"/>
+        </g>
+        <text x="150" y="17" font-family="ui-monospace,Consolas,monospace"
+              font-size="10" fill="#2B4C7E" text-anchor="middle">7 150</text>
+        <text x="370" y="17" font-family="ui-monospace,Consolas,monospace"
+              font-size="10" fill="#2B4C7E" text-anchor="middle">7 150</text>
+
+        <!-- размерная линия слева -->
+        <g stroke="#2B4C7E" stroke-width="1" fill="none">
+          <path d="M30 48v286"/>
+          <path d="M24 48h12M24 334h12"/>
+        </g>
+        <text x="20" y="196" font-family="ui-monospace,Consolas,monospace"
+              font-size="10" fill="#2B4C7E" text-anchor="middle"
+              transform="rotate(-90 20 196)">10 200</text>
+
+        <!-- наружные стены -->
+        <rect x="56" y="48" width="408" height="286" fill="#FBFAF6"
+              stroke="#1C1B18" stroke-width="3"/>
+
+        <!-- внутренние перегородки -->
+        <g stroke="#1C1B18" stroke-width="2" fill="none">
+          <path d="M320 48v122M320 210v124M56 210h264"/>
+        </g>
+        <!-- дверные проёмы -->
+        <g stroke="#FBFAF6" stroke-width="3">
+          <path d="M320 170v40M196 210h40"/>
+        </g>
+
+        <!-- open space: 16 столов попарно -->
+        <g fill="#E3DED2" stroke="#4A4740" stroke-width="1.2">
+          <rect x="80" y="74" width="52" height="30"/><rect x="132" y="74" width="52" height="30"/>
+          <rect x="80" y="104" width="52" height="30"/><rect x="132" y="104" width="52" height="30"/>
+          <rect x="204" y="74" width="52" height="30"/><rect x="256" y="74" width="52" height="30"/>
+          <rect x="204" y="104" width="52" height="30"/><rect x="256" y="104" width="52" height="30"/>
+          <rect x="80" y="152" width="52" height="30"/><rect x="132" y="152" width="52" height="30"/>
+          <rect x="204" y="152" width="52" height="30"/><rect x="256" y="152" width="52" height="30"/>
+        </g>
+        <!-- кресла -->
+        <g fill="#C9622A" opacity=".72">
+          <circle cx="106" cy="66" r="6"/><circle cx="158" cy="66" r="6"/>
+          <circle cx="230" cy="66" r="6"/><circle cx="282" cy="66" r="6"/>
+          <circle cx="106" cy="142" r="6"/><circle cx="158" cy="142" r="6"/>
+          <circle cx="230" cy="142" r="6"/><circle cx="282" cy="142" r="6"/>
+          <circle cx="106" cy="192" r="6"/><circle cx="158" cy="192" r="6"/>
+          <circle cx="230" cy="192" r="6"/><circle cx="282" cy="192" r="6"/>
+        </g>
+        <!-- проход 2 м между рядами -->
+        <g stroke="#C9622A" stroke-width="1" stroke-dasharray="4 3" fill="none">
+          <path d="M80 143h228"/>
+        </g>
+        <text x="194" y="139" font-family="ui-monospace,Consolas,monospace"
+              font-size="9" fill="#C9622A" text-anchor="middle">проход 2 000</text>
+
+        <!-- переговорная -->
+        <rect x="344" y="72" width="96" height="52" rx="20" fill="#E3DED2"
+              stroke="#4A4740" stroke-width="1.2"/>
+        <g fill="#C9622A" opacity=".72">
+          <circle cx="360" cy="62" r="6"/><circle cx="392" cy="62" r="6"/><circle cx="424" cy="62" r="6"/>
+          <circle cx="360" cy="134" r="6"/><circle cx="392" cy="134" r="6"/><circle cx="424" cy="134" r="6"/>
+        </g>
+
+        <!-- кабинет руководителя -->
+        <g fill="#E3DED2" stroke="#4A4740" stroke-width="1.2">
+          <rect x="352" y="238" width="76" height="32"/>
+          <rect x="344" y="288" width="112" height="22"/>
+        </g>
+        <circle cx="390" cy="228" r="7" fill="#C9622A" opacity=".72"/>
+
+        <!-- кухня -->
+        <rect x="72" y="232" width="118" height="26" fill="url(#hatch)"
+              stroke="#4A4740" stroke-width="1.2"/>
+        <g fill="#C9622A" opacity=".72">
+          <circle cx="112" cy="292" r="7"/><circle cx="150" cy="292" r="7"/>
+        </g>
+        <rect x="98" y="276" width="66" height="34" rx="17" fill="#E3DED2"
+              stroke="#4A4740" stroke-width="1.2"/>
+
+        <!-- подписи зон -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#7A756B">
+          <text x="72" y="204">1 · OPEN SPACE · 12 МЕСТ</text>
+          <text x="336" y="66">2 · ПЕРЕГОВОРНАЯ</text>
+          <text x="336" y="226">3 · КАБИНЕТ</text>
+          <text x="72" y="226">4 · КУХНЯ И ЗОНА ОТДЫХА</text>
+        </g>
+
+        <!-- выноска на рабочее место -->
+        <g stroke="#2B4C7E" stroke-width="1" fill="none">
+          <path d="M132 89h58l14-22h44"/>
+        </g>
+        <circle cx="132" cy="89" r="2.6" fill="#2B4C7E" stroke="none"/>
+        <text x="252" y="70" font-family="ui-monospace,Consolas,monospace"
+              font-size="10" fill="#2B4C7E" opacity="0">место</text>
+      </svg>
+      <figcaption>
+        <span>ЛИСТ 1 · ПЛАН РАССТАНОВКИ</span>
+        <span>146 м² · 24 МЕСТА · М 1:100</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<script>
+/* ============================================================
+   ДАННЫЕ
+   Связки, которые нельзя ломать при правке цифр:
+   - цена позиции задана по трём классам; калькулятор, каталог и
+     карточка допуска берут её из одного места — ITEMS
+   - «цена от» у зоны в каталоге НЕ пишется руками, а считается
+     функцией zonePrice() из состава зоны по базовому классу
+   - срок производства позиции (make) участвует и в дате готовности,
+     и в подписи «срок» у зоны каталога
+   - noGisp перечисляет классы, в которых позиция везётся из-за
+     рубежа и реестровой записи не имеет: от этого зависит и метка
+     в спецификации, и предупреждение для закупки по 44-ФЗ
+   ============================================================ */
+
+var CLASSES = [
+  {id:'base', name:'Базовый',        note:'ЛДСП 16 мм, кромка ПВХ 0,4 мм'},
+  {id:'std',  name:'Стандарт',       note:'ЛДСП 25 мм, кромка ПВХ 2 мм'},
+  {id:'rep',  name:'Представительский', note:'Шпон, массив, металлокаркас'}
+];
+
+var ITEMS = {
+  stol:        {name:'Стол рабочий 1400×700',            unit:'шт', make:12,
+                price:{base:7900,  std:12400, rep:24800},
+                gisp:'РР-77-2024-0184213', noGisp:[],
+                tz:['Стол письменный прямой, габарит 1400×700×750 мм',
+                    'Столешница ЛДСП, кромка ПВХ по периметру',
+                    'Опоры металлические с регулировкой по высоте пола',
+                    'Класс эмиссии формальдегида Е0,5 или выше']},
+  tumba:       {name:'Тумба подкатная, 3 ящика',         unit:'шт', make:12,
+                price:{base:4600,  std:6900,  rep:13200},
+                gisp:'РР-77-2024-0184219', noGisp:[],
+                tz:['Тумба подкатная на роликовых опорах, 3 ящика',
+                    'Направляющие роликовые, замок центральный',
+                    'Габарит 400×450×550 мм']},
+  kreslo:      {name:'Кресло оператора с регулировками', unit:'шт', make:10,
+                price:{base:6800,  std:12900, rep:27500},
+                gisp:'РР-77-2024-0190044', noGisp:['rep'],
+                tz:['Кресло рабочее с подъёмно-поворотным механизмом',
+                    'Регулировка высоты сиденья и угла наклона спинки',
+                    'Крестовина пятилучевая, ролики для твёрдых покрытий']},
+  ekran:       {name:'Экран-перегородка настольная',     unit:'шт', make:10,
+                price:{base:2400,  std:3900,  rep:7200},
+                gisp:'РР-77-2024-0184221', noGisp:[],
+                tz:['Экран настольный акустический, высота 400 мм',
+                    'Крепление струбцинами к столешнице']},
+  stellazh:    {name:'Стеллаж открытый, 5 секций',       unit:'шт', make:14,
+                price:{base:8400,  std:12600, rep:23400},
+                gisp:'РР-77-2024-0184230', noGisp:[],
+                tz:['Стеллаж открытый, 5 полок, габарит 800×380×1900 мм',
+                    'Полки ЛДСП, нагрузка на полку не менее 40 кг']},
+  shkaf:       {name:'Шкаф для документов с дверями',    unit:'шт', make:14,
+                price:{base:11200, std:16800, rep:31500},
+                gisp:'РР-77-2024-0184232', noGisp:[],
+                tz:['Шкаф закрытый, 2 двери, замок, 4 полки',
+                    'Габарит 800×420×1900 мм']},
+  stolRuk:     {name:'Стол руководителя 1800×900',       unit:'шт', make:18,
+                price:{base:19800, std:31500, rep:68000},
+                gisp:'РР-77-2024-0184240', noGisp:[],
+                tz:['Стол руководителя, габарит 1800×900×750 мм',
+                    'Фронтальная панель, кабель-канал']},
+  pristavka:   {name:'Приставной элемент к столу',       unit:'шт', make:18,
+                price:{base:8900,  std:13400, rep:26800},
+                gisp:'РР-77-2024-0184241', noGisp:[],
+                tz:['Брифинг-приставка к столу руководителя',
+                    'Габарит 1200×700×750 мм']},
+  kresloRuk:   {name:'Кресло руководителя',              unit:'шт', make:16,
+                price:{base:17400, std:29800, rep:74500},
+                gisp:'РР-77-2024-0190051', noGisp:['rep'],
+                tz:['Кресло руководителя с высокой спинкой',
+                    'Механизм качания с фиксацией, регулировка высоты']},
+  shkafRuk:    {name:'Шкаф-гардероб в кабинет',          unit:'шт', make:18,
+                price:{base:21600, std:33900, rep:62000},
+                gisp:'РР-77-2024-0184246', noGisp:[],
+                tz:['Шкаф комбинированный: гардеробная и полочная секции',
+                    'Габарит 1200×600×2100 мм']},
+  stolPerego:  {name:'Стол переговорный 2400',           unit:'шт', make:18,
+                price:{base:24500, std:38600, rep:79000},
+                gisp:'РР-77-2024-0184252', noGisp:[],
+                tz:['Стол переговорный, габарит 2400×1200×750 мм',
+                    'Лючок для подводки питания и слаботочки']},
+  stulPerego:  {name:'Стул переговорный',                unit:'шт', make:12,
+                price:{base:4200,  std:7300,  rep:15600},
+                gisp:'РР-77-2024-0190062', noGisp:[],
+                tz:['Стул на четырёх опорах, каркас металлический',
+                    'Обивка ткань, нагрузка не менее 120 кг']},
+  tumbaPerego: {name:'Тумба под оргтехнику',             unit:'шт', make:14,
+                price:{base:9800,  std:14700, rep:27400},
+                gisp:'РР-77-2024-0184255', noGisp:[],
+                tz:['Тумба закрытая под оборудование, 2 двери',
+                    'Габарит 900×450×750 мм']},
+  resepshn:    {name:'Стойка ресепшн угловая',           unit:'шт', make:22,
+                price:{base:42000, std:68500, rep:138000},
+                gisp:'РР-77-2024-0184260', noGisp:[],
+                tz:['Стойка ресепшн угловая, две рабочие зоны',
+                    'Верхняя панель на стойках, кабель-менеджмент']},
+  kresloResep: {name:'Кресло на ресепшн',                unit:'шт', make:10,
+                price:{base:8900,  std:14200, rep:28600},
+                gisp:'РР-77-2024-0190066', noGisp:[],
+                tz:['Кресло рабочее с подлокотниками и регулировкой высоты']},
+  divanOzhid:  {name:'Диван для зоны ожидания',          unit:'шт', make:20,
+                price:{base:28500, std:46800, rep:96000},
+                gisp:'РР-77-2024-0190071', noGisp:['rep'],
+                tz:['Диван двухместный, каркас деревянный',
+                    'Обивка искусственная кожа, класс износостойкости не ниже 4']},
+  kuhnya:      {name:'Кухонный гарнитур 2000 мм',        unit:'компл', make:20,
+                price:{base:38000, std:58000, rep:104000},
+                gisp:'РР-77-2024-0184271', noGisp:[],
+                tz:['Гарнитур кухонный, длина 2000 мм, мойка врезная',
+                    'Столешница влагостойкая, кромка герметичная']},
+  stolObed:    {name:'Стол обеденный',                   unit:'шт', make:12,
+                price:{base:9400,  std:14200, rep:26800},
+                gisp:'РР-77-2024-0184274', noGisp:[],
+                tz:['Стол обеденный, габарит 1200×700×750 мм',
+                    'Столешница влагостойкая ЛДСП, кромка ПВХ 2 мм']},
+  stulObed:    {name:'Стул обеденный',                   unit:'шт', make:10,
+                price:{base:3200,  std:5400,  rep:11200},
+                gisp:'РР-77-2024-0190078', noGisp:[],
+                tz:['Стул на металлокаркасе, сиденье и спинка формованные']},
+  shkafArhiv:  {name:'Шкаф архивный металлический',      unit:'шт', make:16,
+                price:{base:14800, std:19600, rep:29800},
+                gisp:'РР-77-2024-0184280', noGisp:[],
+                tz:['Шкаф металлический, 4 полки, замок ключевой',
+                    'Толщина металла не менее 0,7 мм, порошковая окраска']},
+  stellazhArhiv:{name:'Стеллаж архивный',                unit:'шт', make:16,
+                price:{base:9600,  std:12400, rep:18900},
+                gisp:'РР-77-2024-0184281', noGisp:[],
+                tz:['Стеллаж металлический сборно-разборный, 5 ярусов',
+                    'Нагрузка на ярус не менее 100 кг']}
+};
+
+/* Зоны. per — от чего считается количество:
+   seat  — одно рабочее место в open space
+   room  — один кабинет / одна переговорная / одна секция архива
+   one   — зона целиком (ресепшн, кухня)
+   set   — состав зоны: [id позиции, количество на единицу зоны] */
+var ZONES = [
+  {id:'open', name:'Open space', per:'seat', ctrl:'auto',
+   hint:'Считается автоматически: штат минус сотрудники в кабинетах',
+   sanpin:4.5,
+   set:[['stol',1],['tumba',1],['kreslo',1],['ekran',1],
+        ['stellazh',0.25],['shkaf',0.2]]},
+
+  {id:'cab', name:'Кабинеты руководителей', per:'room', ctrl:'count',
+   hint:'Каждый кабинет занимает одного человека из штата', max:12,
+   area:14,
+   set:[['stolRuk',1],['pristavka',1],['tumba',1],['kresloRuk',1],
+        ['stulPerego',2],['shkafRuk',1],['shkaf',1]]},
+
+  {id:'perego', name:'Переговорные', per:'room', ctrl:'count',
+   hint:'Комплект на 8 посадочных мест', max:8,
+   area:18,
+   set:[['stolPerego',1],['stulPerego',8],['tumbaPerego',1]]},
+
+  {id:'resep', name:'Ресепшн и зона ожидания', per:'one', ctrl:'toggle',
+   hint:'Стойка, кресло администратора, диван для посетителей',
+   area:12,
+   set:[['resepshn',1],['kresloResep',1],['divanOzhid',1],['shkaf',1]]},
+
+  {id:'kuhnya', name:'Кухня и зона отдыха', per:'one', ctrl:'toggle',
+   hint:'Гарнитур плюс обеденная группа на 40 % штата одновременно',
+   areaPerSeat:1.6, areaMin:14,
+   set:[['kuhnya',1]]},
+
+  {id:'arhiv', name:'Архив и хранение', per:'room', ctrl:'count',
+   hint:'Одна секция — шкаф и два стеллажа', max:10,
+   area:8,
+   set:[['shkafArhiv',1],['stellazhArhiv',2]]}
+];
+
+/* Нормы. Всё, что не СанПиН, помечено как практика проектирования —
+   выдавать оценку за норматив нельзя. */
+var NORMS = [
+  {v:'4,5 м²', t:'Площадь на одно рабочее место',
+   s:'Минимум на сотрудника, работающего за компьютером. От этой цифры считается, сколько мест вообще можно разместить в помещении.',
+   src:'СанПиН 2.2.2/2.4.1340-03, действует до 01.01.2027'},
+  {v:'2 м', t:'Расстояние между рядами столов',
+   s:'Между боковыми поверхностями соседних рабочих мест — не менее 1,2 м, между рядами — не менее 2 м. Влияет на ширину прохода в расстановке.',
+   src:'СанПиН 2.2.2/2.4.1340-03'},
+  {v:'72 см', t:'Высота рабочей поверхности',
+   s:'Стандартная высота стола под сидячую работу. Столешницы серии выпускаются на опорах с компенсацией неровности пола.',
+   src:'ГОСТ 16371-2014, СанПиН'},
+  {v:'300–500 лк', t:'Освещённость рабочего стола',
+   s:'Норма освещённости поверхности стола. Определяет расстановку относительно окон: источник света — слева от монитора.',
+   src:'СанПиН 2.2.2/2.4.1340-03'},
+  {v:'Регулировка', t:'Сиденье и подставка для ног',
+   s:'Сиденье должно регулироваться по высоте и углу наклона спинки, рабочее место комплектуется подставкой для ног.',
+   src:'СанПиН 2.2.2/2.4.1340-03'},
+  {v:'Е0,5 и выше', t:'Класс эмиссии плитных материалов',
+   s:'Требование к ЛДСП по выделению формальдегида. Подтверждается протоколом испытаний, входит в паспорт изделия.',
+   src:'ГОСТ 16371-2014, ТР ТС 025/2012'}
+];
+
+var STEPS = [
+  {n:'Этап 1', t:'Замер и планировка',    d:'2 дня',
+   s:'Выезд на объект, обмер, расстановка по нормативу с проверкой проходов и освещённости.'},
+  {n:'Этап 2', t:'Спецификация и договор', d:'2 дня',
+   s:'Согласование позиций, цвета, сроков. Дата монтажа фиксируется в договоре отдельным пунктом.'},
+  {n:'Этап 3', t:'Производство',          d:'от 12 дней',
+   s:'Зависит от состава: серийные позиции быстрее, стойки ресепшн и кабинетная группа дольше всех.'},
+  {n:'Этап 4', t:'Доставка',              d:'2 дня',
+   s:'Своим транспортом по Москве и области, в регионы — транспортной компанией с описью мест.'},
+  {n:'Этап 5', t:'Монтаж и сдача',        d:'1–4 дня',
+   s:'Сборка, выравнивание, вывоз упаковки. Подписываем акт с перечнем по позициям, а не «мебель в ассортименте».'}
+];
+
+var FAQ = [
+  {q:'Что будет, если сорвёте срок поставки?',
+   a:['В договоре стоит календарная дата монтажа и неустойка за каждый день просрочки. Это не жест доброй воли: по договору поставки просрочка — основание для неустойки, вопрос только в том, прописана она конкретной цифрой или отсылкой к закону. У нас прописана цифрой.',
+      'Если срываем срок по позиции, которую сами не успели произвести, — на время задержки ставим подменную мебель того же назначения бесплатно. Люди должны работать, пока мы разбираемся со своим производством.']},
+  {q:'Приедет ли заказ комплектом или частями?',
+   a:['Комплектом. Самая частая жалоба в нише — привезли столы, а крепёж и тумбы «следующей машиной». Поэтому отгрузка идёт по описи мест, и приёмка считается состоявшейся только когда закрыты все строки спецификации.',
+      'Если по объективной причине часть позиций едет отдельно — это согласуется до отгрузки и фиксируется письмом, а не выясняется на объекте.']},
+  {q:'Работаете по 44-ФЗ и 223-ФЗ?',
+   a:['Да. По 41 позиции каталога есть записи в реестре российской промышленной продукции ГИСП — это основной документ, которым подтверждается происхождение товара при национальном режиме по ПП 1875.',
+      'Даём характеристики под ст. 33 44-ФЗ готовыми строками для техзадания, сертификат СТ-1, паспорта изделий и декларации соответствия ТР ТС. В реестре недобросовестных поставщиков не состоим.']},
+  {q:'Почему расчёт на сайте отличается от итогового счёта?',
+   a:['Расчёт на сайте берёт серийные габариты и стандартный состав зоны. После замера в спецификации меняются размеры под конкретное помещение — нестандартная столешница, вырез под колонну, другая высота шкафа.',
+      'Сумма после замера обычно двигается в пределах 5–10 %. Если расхождение больше — мы обязаны объяснить каждую строку, а вы вправе отказаться без потери задатка.']},
+  {q:'Какая гарантия и что с сервисом?',
+   a:['7 лет на корпусную мебель, 3 года на механизмы кресел и подъёмные механизмы. Гарантия распространяется на сборку, выполненную нашей бригадой.',
+      'Комплектующие серийных позиций держим на складе 7 лет после снятия модели с производства: сломанный доводчик или ролик меняются, а не становятся поводом менять весь шкаф.']},
+  {q:'Как оплачивается и какие документы для юрлица?',
+   a:['Договор поставки, счёт, оплата безналичным платежом. Стандартно 50 % предоплата, остаток — после подписания акта монтажа. Для бюджетных учреждений схема оплаты подстраивается под условия контракта.',
+      'Пакет закрывающих: УПД или накладная с счётом-фактурой, акт выполненных работ на монтаж, паспорта изделий, гарантийные талоны.']},
+  {q:'Выезжаете на замер бесплатно?',
+   a:['По Москве и области — бесплатно, без обязательств заключить договор. В регионах замер оплачивается отдельно и засчитывается в стоимость заказа, если договор подписан.',
+      'Если у вас уже есть план помещения в DWG или PDF — расстановку сделаем по нему и приедем один раз, сразу на монтаж.']},
+  {q:'Можно изменить состав после согласования спецификации?',
+   a:['До запуска в производство — да, без доплат. После запуска изменение по серийным позициям возможно с пересчётом срока, по позициям в размер — только добавление, потому что раскрой уже сделан.',
+      'Дата запуска в производство сообщается письмом, чтобы момент «после которого поздно» не был сюрпризом.']}
+];
+</script>
+<script>
+/* Объекты. plan — параметры для генератора плана: сколько рядов и столов
+   в ряду в open space, какие служебные комнаты пристроены справа и снизу.
+   Каждый объект получает собственные значения, общий объект не переиспользуем. */
+var OBJECTS = [
+  {name:'Проектное бюро, БЦ «Панорама»', city:'Москва, Пресненская наб.',
+   area:146, seats:24, days:21, cls:'Стандарт',
+   zones:'Open space на 22 места, 2 кабинета, переговорная, кухня',
+   note:'Помещение с колоннами: 6 столов раскроены под вырез, срок из-за этого вырос на 4 дня. Предупредили на замере, а не по факту.',
+   plan:{rows:4, seats:22, rooms:['Переговорная','Кабинет'], bottom:['Кухня']}},
+
+  {name:'Районная библиотека', city:'Московская обл., Подольск',
+   area:98, seats:12, days:26, cls:'Базовый',
+   zones:'12 рабочих мест, ресепшн, архив на 4 секции',
+   note:'Закупка по 44-ФЗ. Все позиции с реестровыми записями ГИСП, характеристики выданы строками под ст. 33 — техзадание заказчик собрал за день.',
+   plan:{rows:3, seats:12, rooms:['Ресепшн'], bottom:['Архив','Архив']}},
+
+  {name:'Клиника, второй этаж', city:'Москва, Дмитровское ш.',
+   area:212, seats:31, days:24, cls:'Стандарт',
+   zones:'Open space на 28 мест, 3 кабинета, 2 переговорных, ресепшн, кухня',
+   note:'Монтаж шёл ночами: этаж работал. Разбили на четыре смены, каждую сдавали к 8 утра с вывозом упаковки.',
+   plan:{rows:4, seats:28, rooms:['Переговорная','Кабинет'], bottom:['Ресепшн','Кухня']}},
+
+  {name:'Логистическая компания', city:'Москва, Варшавское ш.',
+   area:174, seats:28, days:19, cls:'Базовый',
+   zones:'Open space на 27 мест, кабинет, переговорная, архив на 3 секции',
+   note:'Переезд был назначен на понедельник. Монтаж закончили в пятницу вечером, в субботу выдали акт по всем 214 строкам спецификации.',
+   plan:{rows:4, seats:27, rooms:['Кабинет'], bottom:['Архив','Переговорная']}}
+];
+</script>
+<section class="sect sect--paper" id="raschet">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">02</span>
+      <div>
+        <h2>Расчёт офиса</h2>
+        <p class="lead">Штат, площадь и набор зон — на выходе спецификация
+          позициями, сумма, календарная дата готовности и отметка допуска
+          к закупке по каждой строке.</p>
+      </div>
+    </div>
+
+    <div class="calc">
+      <!-- ВВОД -->
+      <form class="calc-panel card" id="calcForm" novalidate>
+        <p class="calc-sub">Штат и помещение</p>
+        <div class="calc-row calc-row--2">
+          <div class="field">
+            <label for="staff">Сотрудников в офисе</label>
+            <div class="count">
+              <button type="button" data-step="staff:-5" aria-label="Уменьшить штат на 5">−</button>
+              <input type="number" id="staff" value="24" min="1" max="200" step="1"
+                     inputmode="numeric" aria-describedby="staffHint">
+              <button type="button" data-step="staff:5" aria-label="Увеличить штат на 5">+</button>
+            </div>
+            <span class="hint" id="staffHint">Все, кому нужно рабочее место</span>
+          </div>
+          <div class="field">
+            <label for="area">Площадь помещения, м²</label>
+            <input type="number" id="area" value="146" min="0" max="5000" step="1"
+                   inputmode="numeric" placeholder="не знаю" aria-describedby="areaHint">
+            <span class="hint" id="areaHint">Можно оставить пустым — тогда посчитаем нужную</span>
+          </div>
+        </div>
+
+        <p class="calc-sub">Зоны</p>
+        <div class="zones">
+          <div class="zone">
+            <div>
+              <b>Кабинеты руководителей</b>
+              <p class="small">Каждый кабинет занимает одного человека из штата</p>
+            </div>
+            <div class="count">
+              <button type="button" data-step="cab:-1" aria-label="Меньше кабинетов">−</button>
+              <input type="number" id="cab" value="2" min="0" max="12" step="1" inputmode="numeric"
+                     aria-label="Количество кабинетов руководителей">
+              <button type="button" data-step="cab:1" aria-label="Больше кабинетов">+</button>
+            </div>
+          </div>
+
+          <div class="zone">
+            <div>
+              <b>Переговорные</b>
+              <p class="small">Комплект на 8 посадочных мест</p>
+            </div>
+            <div class="count">
+              <button type="button" data-step="perego:-1" aria-label="Меньше переговорных">−</button>
+              <input type="number" id="perego" value="1" min="0" max="8" step="1" inputmode="numeric"
+                     aria-label="Количество переговорных">
+              <button type="button" data-step="perego:1" aria-label="Больше переговорных">+</button>
+            </div>
+          </div>
+
+          <div class="zone">
+            <div>
+              <b>Архив и хранение</b>
+              <p class="small">Одна секция — шкаф и два стеллажа</p>
+            </div>
+            <div class="count">
+              <button type="button" data-step="arhiv:-1" aria-label="Меньше секций архива">−</button>
+              <input type="number" id="arhiv" value="1" min="0" max="10" step="1" inputmode="numeric"
+                     aria-label="Количество секций архива">
+              <button type="button" data-step="arhiv:1" aria-label="Больше секций архива">+</button>
+            </div>
+          </div>
+
+          <div class="zone">
+            <div>
+              <b>Отдельные зоны</b>
+              <p class="small">Считаются целиком, без количества</p>
+            </div>
+            <div class="segm" style="grid-template-columns:minmax(0,1fr)">
+              <label>
+                <input type="checkbox" id="resep" checked>
+                Ресепшн и зона ожидания
+                <span>Стойка, кресло, диван, шкаф</span>
+              </label>
+              <label>
+                <input type="checkbox" id="kuhnya" checked>
+                Кухня и зона отдыха
+                <span>Гарнитур и обеденная группа</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <p class="calc-sub" style="margin-top:20px">Класс комплектации</p>
+        <div class="segm" id="classPick"></div>
+
+        <p class="small" style="margin-top:16px">Расчёт идёт по серийным
+          габаритам. После замера размеры подгоняются под помещение — сумма
+          обычно двигается в пределах 5–10 %.</p>
+      </form>
+
+      <!-- ВЫВОД -->
+      <div class="calc-out">
+        <div class="card">
+          <p class="calc-sub">Проверка по нормативу</p>
+          <div id="sanpinOut"></div>
+
+          <p class="calc-sub" style="margin-top:22px">Спецификация</p>
+          <div class="spec-scroll">
+            <table class="spec">
+              <thead>
+                <tr>
+                  <th scope="col">Позиция</th>
+                  <th scope="col">Кол-во</th>
+                  <th scope="col">Цена</th>
+                  <th scope="col">Сумма</th>
+                </tr>
+              </thead>
+              <tbody id="specBody"></tbody>
+            </table>
+          </div>
+
+          <div class="spec-total">
+            <span>Итого по спецификации<br>
+              <span class="small" id="specCount">—</span></span>
+            <b id="specTotal">—</b>
+          </div>
+
+          <div class="ready">
+            <div>
+              <span class="k">Офисом можно пользоваться</span>
+              <span class="v" id="readyDate">—
+                <small id="readyDays">—</small>
+              </span>
+            </div>
+            <div>
+              <span class="k">Допуск к закупке</span>
+              <span class="v" id="gispState">—
+                <small id="gispNote">—</small>
+              </span>
+            </div>
+          </div>
+
+          <div id="gispWarn" style="margin-top:12px"></div>
+
+          <div style="margin-top:18px">
+            <button type="button" class="btn btn--wide" id="toForm">
+              Перенести расчёт в заявку
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sect" id="norma">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">03</span>
+      <div>
+        <h2>По какому нормативу считаем</h2>
+        <p class="lead">Расстановка — не вопрос вкуса. Сколько человек можно
+          посадить в помещение, на каком расстоянии и с какой освещённостью,
+          задано санитарными правилами. Расчёт выше опирается на эти цифры,
+          поэтому его можно проверить.</p>
+      </div>
+    </div>
+
+    <div class="norms" id="normsOut"></div>
+
+    <div class="note" style="margin-top:18px">
+      <b>Что относится к нормативу, а что к практике.</b> Площадь 4,5 м²,
+      расстояния между столами, освещённость и требования к сиденью — санитарные
+      правила. Площадь под переговорную, ресепшн, кухню и архив правилами не
+      нормируется: в расчёте она берётся по практике проектирования и помечена
+      отдельной строкой, чтобы её не приняли за требование закона.
+    </div>
+  </div>
+</section>
+<section class="sect sect--paper" id="srok">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">04</span>
+      <div>
+        <h2>Дата, а не «в течение месяца»</h2>
+        <p class="lead">Просрочка и недопоставка — главная претензия к мебельщикам.
+          Поэтому мы называем дату монтажа до подписания договора и вносим её
+          в договор отдельным пунктом с неустойкой.</p>
+      </div>
+    </div>
+
+    <div class="steps" id="stepsOut"></div>
+    <div class="steps-scale"><div class="dim"><i></i></div></div>
+    <p class="small" id="stepsTotal">—</p>
+
+    <div class="srok-grid">
+      <div class="card">
+        <h3>Что фиксируется в договоре</h3>
+        <ul style="margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;color:var(--ink-2)">
+          <li>Календарная дата завершения монтажа, а не «срок с момента поступления оплаты»</li>
+          <li>Полная спецификация построчно: наименование, габарит, цвет, количество</li>
+          <li>Неустойка за каждый день просрочки монтажа</li>
+          <li>Дата запуска в производство — после неё изменения по позициям в размер невозможны</li>
+          <li>Порядок приёмки: акт закрывается, когда закрыты все строки спецификации</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Что бывает, если срываем срок</h3>
+        <p style="margin-top:12px;font-size:14.5px;color:var(--ink-2)">
+          Начисляем неустойку с первого дня, без напоминаний с вашей стороны,
+          и на время задержки бесплатно ставим подменную мебель того же
+          назначения — чтобы люди работали, пока мы разбираемся у себя на
+          производстве.
+        </p>
+        <div class="note note--warn" style="margin-top:14px">
+          Отдельный пункт: если задерживается часть заказа, приёмка и оплата
+          идут по фактически поставленным позициям. Платить полностью за
+          неполный комплект вы не обязаны.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sect" id="zakupka">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">05</span>
+      <div>
+        <h2>Допуск к закупке: 44-ФЗ и 223-ФЗ</h2>
+        <p class="lead">Для контрактного управляющего важно не «красиво», а
+          «закупка не развалится». С 2025 года мебель попала под национальный
+          режим, и происхождение товара подтверждается не словами на сайте,
+          а реестровой записью.</p>
+      </div>
+    </div>
+
+    <div class="zak">
+      <div>
+        <div class="card rule">
+          <h3>Как работает национальный режим</h3>
+          <ol>
+            <li>
+              <span class="b">ПП 1875</span>
+              <span class="txt">Постановление от 23.12.2024 заменило прежние
+                ПП 616, 617 и 878. Мебель входит в <b>Приложение № 2</b> —
+                перечень на 433 позиции, по которому действует ограничение.</span>
+            </li>
+            <li>
+              <span class="b">Третий лишний</span>
+              <span class="txt">Если подана хотя бы одна заявка с товаром
+                российского или евразийского происхождения, <b>все заявки с
+                иностранным товаром отклоняются</b> — независимо от цены.</span>
+            </li>
+            <li>
+              <span class="b">Реестр ГИСП</span>
+              <span class="txt">Происхождение подтверждает <b>реестровая запись
+                в реестре российской промышленной продукции</b>. Не «мы в
+                реестре», а конкретный номер по конкретной позиции.</span>
+            </li>
+            <li>
+              <span class="b">Уведомление</span>
+              <span class="txt">Если нужной позиции в реестре нет, заказчик
+                обязан направить в Минпромторг уведомление через ГИСП. Это
+                отдельная процедура и лишний срок в вашем плане закупок.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="note" style="margin-top:14px">
+          <b>Практический вывод.</b> Позиция без реестровой записи — это не
+          «чуть хуже», это риск отклонения заявки. Поэтому в расчёте выше
+          отметка допуска стоит у каждой строки, а не одной галочкой на весь
+          прайс.
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="calc-sub">Карточка допуска по позиции</p>
+        <div class="pass-pick">
+          <div class="field">
+            <label for="passItem">Позиция каталога</label>
+            <select id="passItem"></select>
+          </div>
+          <div class="field">
+            <label for="passClass">Класс комплектации</label>
+            <select id="passClass"></select>
+          </div>
+        </div>
+
+        <div id="passOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sect sect--paper" id="katalog">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">06</span>
+      <div>
+        <h2>Каталог по зонам</h2>
+        <p class="lead">Мебель продаётся не штуками, а зонами: рабочее место
+          это стол, тумба, кресло и экран, а не один стол. Цены — за комплект
+          зоны в базовом классе, из того же прайса, что и расчёт выше.</p>
+      </div>
+    </div>
+
+    <div class="cats" id="catsOut"></div>
+  </div>
+</section>
+<section class="sect" id="obiekty">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">07</span>
+      <div>
+        <h2>Объекты</h2>
+        <p class="lead">Планы расстановки с обмеров. У каждого объекта указан
+          фактический срок от подписания договора до акта — тот, что получился,
+          а не тот, что обещали.</p>
+      </div>
+    </div>
+
+    <div class="objs" id="objsOut"></div>
+  </div>
+</section>
+<section class="sect sect--paper" id="voprosy">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">08</span>
+      <div>
+        <h2>Вопросы, которые задают до договора</h2>
+        <p class="lead">Восемь вопросов, на которых обычно и разваливается
+          сделка с мебельщиком. Отвечаем до заявки, а не после.</p>
+      </div>
+    </div>
+
+    <div class="faq" id="faqOut"></div>
+  </div>
+</section>
+<section class="sect" id="zayavka">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="sect-num">09</span>
+      <div>
+        <h2>Пришлите смету и дату</h2>
+        <p class="lead">В ответ приходит спецификация построчно, сумма и
+          календарная дата монтажа — то, что можно унести в бюджет и показать
+          руководителю. Без звонка, если звонок не нужен.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <form class="card" id="leadForm" novalidate>
+        <div class="form-fields form-fields--2">
+          <div class="field" data-f="org">
+            <label for="fOrg">Организация *</label>
+            <input type="text" id="fOrg" name="org" autocomplete="organization"
+                   placeholder="ООО «Ромашка»">
+            <span class="err" hidden></span>
+          </div>
+          <div class="field" data-f="name">
+            <label for="fName">Как к вам обращаться *</label>
+            <input type="text" id="fName" name="name" autocomplete="name"
+                   placeholder="Ирина">
+            <span class="err" hidden></span>
+          </div>
+          <div class="field" data-f="tel">
+            <label for="fTel">Телефон *</label>
+            <input type="tel" id="fTel" name="tel" autocomplete="tel"
+                   placeholder="+7 900 000-00-00">
+            <span class="err" hidden></span>
+          </div>
+          <div class="field" data-f="mail">
+            <label for="fMail">Почта для сметы *</label>
+            <input type="email" id="fMail" name="mail" autocomplete="email"
+                   placeholder="ivanova@company.ru">
+            <span class="err" hidden></span>
+          </div>
+        </div>
+
+        <div class="form-fields" style="margin-top:14px">
+          <div class="field" data-f="when">
+            <label for="fWhen">К какой дате нужен офис</label>
+            <input type="text" id="fWhen" name="when" placeholder="например, 1 ноября — переезд">
+            <span class="err" hidden></span>
+          </div>
+          <div class="field" data-f="comment">
+            <label for="fComment">Что важно учесть</label>
+            <textarea id="fComment" name="comment"
+                      placeholder="Помещение с колоннами, нужен нестандартный раскрой. Закупка по 44-ФЗ."></textarea>
+            <span class="err" hidden></span>
+          </div>
+        </div>
+
+        <label class="agree" data-f="agree">
+          <input type="checkbox" id="fAgree">
+          <span>Согласен на обработку персональных данных: имя, телефон и почта
+            нужны, чтобы прислать смету и согласовать замер.
+            <span class="err" hidden style="display:block"></span></span>
+        </label>
+
+        <button type="submit" class="btn btn--wide" id="leadSubmit">
+          Прислать смету и дату
+        </button>
+        <p class="small" style="margin-top:12px">Отвечаем в рабочее время в
+          течение двух часов. Если расчёт уже сделан выше — он уходит вместе
+          с заявкой, повторять ничего не нужно.</p>
+      </form>
+
+      <div>
+        <div class="card">
+          <p class="calc-sub">Что уходит вместе с заявкой</p>
+          <div class="recap" id="leadRecap"></div>
+          <p class="small" style="margin-top:14px">Состав берётся из расчёта
+            выше. Измените параметры — изменится и то, что уйдёт в заявке.</p>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Если закупка по 44-ФЗ или 223-ФЗ</h3>
+          <p style="margin-top:10px;font-size:14.5px;color:var(--ink-2)">
+            Напишите это в комментарии — вместе со сметой пришлём реестровые
+            записи ГИСП по каждой позиции, характеристики строками под ст. 33,
+            сертификат СТ-1 и паспорта изделий. Этого пакета хватает, чтобы
+            собрать техзадание без переписки.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="stamp">
+      <div class="stamp-cell stamp-cell--wide">
+        <span class="k">Объект</span>
+        <b>Оснащение офисных помещений мебелью</b>
+      </div>
+      <div class="stamp-cell">
+        <span class="k">Стадия</span>
+        <b>Рабочая документация</b>
+      </div>
+      <div class="stamp-cell">
+        <span class="k">Лист</span>
+        <b>1 / 1</b>
+      </div>
+      <div class="stamp-cell">
+        <span class="k">Масштаб</span>
+        <b>1:100</b>
+      </div>
+      <div class="stamp-cell stamp-cell--wide">
+        <span class="k">Мебельная фабрика</span>
+        <b>МЕТРАЖ</b>
+      </div>
+      <div class="stamp-cell">
+        <span class="k">Телефон</span>
+        <b><a href="tel:+74951234567">+7 495 123-45-67</a></b>
+      </div>
+      <div class="stamp-cell">
+        <span class="k">Почта</span>
+        <b><a href="mailto:zakaz@metrazh.example">zakaz@metrazh.example</a></b>
+      </div>
+      <div class="stamp-cell">
+        <span class="k">Производство</span>
+        <b>МО, г. Подольск</b>
+      </div>
+    </div>
+
+    <div class="foot-bot">
+      <p class="small">ООО «Метраж» · ИНН 7700000000 · ОГРН 1000000000000 ·
+        141200, Московская обл., г. Подольск, ул. Заводская, 14</p>
+      <p class="small">Приёмка заявок круглосуточно, замер — по будням с 9:00 до 19:00.
+        Работаем с юридическими лицами по договору поставки, оплата по счёту.</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+"use strict";
+
+/* ---------- утилиты ---------- */
+var $  = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+function nbsp(s){return String(s).replace(/ /g," ")}
+function num(n){return nbsp(Math.round(n).toLocaleString("ru-RU"))}
+function rub(n){return num(n)+" ₽"}
+function m2(n){return nbsp((Math.round(n*10)/10).toLocaleString("ru-RU"))+" м²"}
+
+function plural(n,a,b,c){
+  var n10=n%10, n100=n%100;
+  if(n10===1&&n100!==11) return a;
+  if(n10>=2&&n10<=4&&(n100<10||n100>=20)) return b;
+  return c;
+}
+
+/* рабочие дни: суббота и воскресенье пропускаются */
+function addWorkdays(from,days){
+  var d=new Date(from.getTime()), left=days;
+  while(left>0){
+    d.setDate(d.getDate()+1);
+    var w=d.getDay();
+    if(w!==0&&w!==6) left--;
+  }
+  return d;
+}
+var MONTHS=["января","февраля","марта","апреля","мая","июня",
+            "июля","августа","сентября","октября","ноября","декабря"];
+function dateRu(d){return d.getDate()+" "+MONTHS[d.getMonth()]}
+
+/* ---------- состояние ---------- */
+function clampInt(v,min,max,fallback){
+  var n=parseInt(v,10);
+  if(isNaN(n)) n=fallback;
+  return Math.max(min,Math.min(max,n));
+}
+
+function readState(){
+  var areaRaw=$("#area").value.trim();
+  return {
+    staff:  clampInt($("#staff").value,1,200,24),
+    cab:    clampInt($("#cab").value,0,12,0),
+    perego: clampInt($("#perego").value,0,8,0),
+    arhiv:  clampInt($("#arhiv").value,0,10,0),
+    resep:  $("#resep").checked,
+    kuhnya: $("#kuhnya").checked,
+    area:   areaRaw===""?null:Math.max(0,parseFloat(areaRaw.replace(",","."))||0),
+    cls:    (($("#classPick input:checked")||{}).value)||"std"
+  };
+}
+
+/* сколько единиц зоны заказано */
+function zoneQty(z,st){
+  if(z.id==="open")   return Math.max(0,st.staff-st.cab);
+  if(z.id==="cab")    return st.cab;
+  if(z.id==="perego") return st.perego;
+  if(z.id==="arhiv")  return st.arhiv;
+  if(z.id==="resep")  return st.resep?1:0;
+  if(z.id==="kuhnya") return st.kuhnya?1:0;
+  return 0;
+}
+
+/* ---------- спецификация ---------- */
+function buildSpec(st){
+  var acc={}, order=[];
+  function add(id,q){
+    if(!acc[id]){acc[id]=0;order.push(id)}
+    acc[id]+=q;
+  }
+
+  ZONES.forEach(function(z){
+    var q=zoneQty(z,st);
+    if(q<=0) return;
+    z.set.forEach(function(pair){ add(pair[0],pair[1]*q) });
+  });
+
+  /* Кухня: обеденная группа считается от штата, а не от «одной кухни» —
+     одновременно обедает примерно 40 % офиса, за столом сидят четверо. */
+  if(st.kuhnya){
+    var dine=Math.max(4,Math.ceil(st.staff*0.4));
+    add("stulObed",dine);
+    add("stolObed",Math.ceil(dine/4));
+  }
+
+  var rows=[],total=0,units=0,maxMake=0,noGisp=[];
+  order.forEach(function(id){
+    var qty=Math.ceil(acc[id]-1e-9);
+    if(qty<=0) return;
+    var it=ITEMS[id];
+    var price=it.price[st.cls];
+    var sum=price*qty;
+    var ok=it.noGisp.indexOf(st.cls)===-1;
+    rows.push({id:id,name:it.name,unit:it.unit,qty:qty,price:price,sum:sum,
+               gisp:ok?it.gisp:null,make:it.make});
+    total+=sum; units+=qty;
+    if(it.make>maxMake) maxMake=it.make;
+    if(!ok) noGisp.push(it.name);
+  });
+
+  return {rows:rows,total:total,units:units,maxMake:maxMake,noGisp:noGisp};
+}
+
+/* ---------- срок ---------- */
+function calcReady(st,spec){
+  if(!spec.rows.length) return null;
+  var volume = spec.units>300?10:(spec.units>150?5:0);
+  var production = spec.maxMake + volume;
+  var montage = Math.max(1,Math.min(4,Math.ceil(spec.units/60)));
+  var days = 2 /*замер*/ + 2 /*спецификация и договор*/ +
+             production + 2 /*доставка*/ + montage;
+  return {
+    days:days, production:production, volume:volume, montage:montage,
+    date:addWorkdays(new Date(),days)
+  };
+}
+
+/* ---------- норматив ---------- */
+function sanpinCheck(st){
+  var seats=st.staff;
+  var work=seats*4.5;                       /* СанПиН: 4,5 м² на рабочее место */
+  var aux=0;                                /* практика проектирования */
+  aux+=st.cab*(14-4.5);                     /* кабинет сверх рабочего места */
+  aux+=st.perego*18;
+  aux+=st.resep?12:0;
+  aux+=st.arhiv*8;
+  if(st.kuhnya) aux+=Math.max(14,Math.ceil(st.staff*0.4)*1.6);
+
+  var need=work+aux;
+  var res={seats:seats,work:work,aux:aux,need:need,area:st.area};
+
+  if(st.area===null||st.area===0){ res.status="none"; return res }
+
+  var fits=Math.floor(st.area/4.5);
+  res.fits=fits;
+  if(st.area<work){
+    res.status="bad";
+    res.short=seats-fits;
+    res.shortM=work-st.area;
+  }else if(st.area<need){
+    res.status="warn";
+    res.left=st.area-work;
+  }else{
+    res.status="ok";
+    res.spare=st.area-need;
+  }
+  return res;
+}
+
+/* ---------- рендер расчёта ---------- */
+function renderSanpin(sp){
+  var box=$("#sanpinOut"),h="";
+  h+='<div class="ready" style="margin-top:0">'+
+       '<div><span class="k">Норматив на рабочие места</span>'+
+       '<span class="v">'+m2(sp.work)+'<small>'+sp.seats+" "+
+         plural(sp.seats,"место","места","мест")+" × 4,5 м², СанПиН</small></span></div>"+
+       '<div><span class="k">Служебные зоны, оценка</span>'+
+       '<span class="v">'+m2(sp.aux)+'<small>переговорные, кухня, ресепшн, архив</small></span></div>'+
+     '</div>';
+
+  if(sp.status==="none"){
+    h+='<div class="note" style="margin-top:12px">Помещению нужно около '+
+       '<b>'+m2(sp.need)+'</b>. Впишите площадь — проверим, помещается ли '+
+       'заявленный штат по нормативу.</div>';
+  }else if(sp.status==="bad"){
+    h+='<div class="note note--warn" style="margin-top:12px"><b>Не помещается.</b> '+
+       'На '+m2(sp.area)+' по нормативу размещается <b>'+sp.fits+" "+
+       plural(sp.fits,"место","места","мест")+'</b>, а заявлено '+sp.seats+
+       '. Не хватает '+m2(sp.shortM)+'. Варианты: сократить штат в помещении на '+
+       sp.short+" "+plural(sp.short,"человека","человека","человек")+
+       ', перевести часть на сменные места или искать площадь больше. '+
+       'Мебель эту задачу не решает — правила считают квадратные метры, а не столы.</div>';
+  }else if(sp.status==="warn"){
+    h+='<div class="note" style="margin-top:12px"><b>Рабочие места проходят по нормативу</b>, '+
+       'но на служебные зоны остаётся '+m2(sp.left)+' из нужных '+m2(sp.aux)+
+       '. Реально это значит: переговорная или кухня встанут теснее, чем в расчёте. '+
+       'На замере предложим, что ужать.</div>';
+  }else{
+    h+='<div class="note note--ok" style="margin-top:12px"><b>Помещается.</b> '+
+       'После расстановки остаётся запас '+m2(sp.spare)+
+       ' — хватит на проходы шире нормы и на рост штата.</div>';
+  }
+  box.innerHTML=h;
+}
+
+function renderSpec(st,spec,ready){
+  var body=$("#specBody"),h="";
+  spec.rows.forEach(function(r){
+    h+="<tr><td class=\"spec-name\"><b>"+r.name+"</b>"+
+       (r.gisp
+         ? '<span class="tag tag--ok">реестр ГИСП '+r.gisp+"</span>"
+         : '<span class="tag tag--terra">импорт, без реестра</span>')+
+       "</td>"+
+       '<td class="num">'+r.qty+"</td>"+
+       '<td class="num">'+rub(r.price)+"</td>"+
+       '<td class="num">'+rub(r.sum)+"</td></tr>";
+  });
+  body.innerHTML=h||'<tr><td colspan="4" class="small">Не выбрано ни одной зоны.</td></tr>';
+
+  $("#specTotal").textContent=spec.total?rub(spec.total):"—";
+  $("#specCount").textContent=spec.rows.length
+    ? spec.rows.length+" "+plural(spec.rows.length,"позиция","позиции","позиций")+
+      ", "+num(spec.units)+" "+plural(spec.units,"единица","единицы","единиц")
+    : "—";
+
+  if(ready){
+    $("#readyDate").firstChild.nodeValue=dateRu(ready.date);
+    $("#readyDays").textContent=ready.days+" "+plural(ready.days,"рабочий день","рабочих дня","рабочих дней")+
+      " от договора: производство "+ready.production+", монтаж "+ready.montage;
+  }else{
+    $("#readyDate").firstChild.nodeValue="—";
+    $("#readyDays").textContent="—";
+  }
+
+  var bad=spec.noGisp.length;
+  $("#gispState").firstChild.nodeValue = spec.rows.length ? (bad?"частичный":"полный") : "—";
+  $("#gispNote").textContent = spec.rows.length
+    ? (bad? bad+" "+plural(bad,"позиция","позиции","позиций")+" без реестровой записи"
+          : "все позиции с записью в реестре ГИСП")
+    : "—";
+
+  $("#gispWarn").innerHTML = bad
+    ? '<div class="note note--warn"><b>Для закупки по 44-ФЗ этот класс не подходит.</b> '+
+      "Без реестровой записи ("+spec.noGisp.join(", ")+") заявка отклоняется по правилу "+
+      "«третий лишний», если конкурент подаст российский аналог. Для бюджетной закупки "+
+      "берите «Стандарт» — состав тот же, все позиции в реестре.</div>"
+    : "";
+}
+
+/* ---------- рендер статичных блоков ---------- */
+function renderClasses(){
+  var box=$("#classPick");
+  box.innerHTML=CLASSES.map(function(c,i){
+    return '<label><input type="radio" name="cls" value="'+c.id+'"'+
+           (c.id==="std"?" checked":"")+">"+c.name+
+           "<span>"+c.note+"</span></label>";
+  }).join("");
+}
+
+function renderNorms(){
+  $("#normsOut").innerHTML=NORMS.map(function(n){
+    return '<div class="norm"><b>'+nbsp(n.v)+'</b><span class="t">'+n.t+
+           '</span><span class="s">'+n.s+'</span><span class="src">'+n.src+"</span></div>";
+  }).join("");
+}
+
+function renderSteps(){
+  $("#stepsOut").innerHTML=STEPS.map(function(s){
+    return '<div class="step"><span class="n">'+s.n+'</span><b>'+s.t+
+           '</b><span class="d">'+nbsp(s.d)+'</span><span class="s">'+s.s+"</span></div>";
+  }).join("");
+  var spec=buildSpec(readState()), ready=calcReady(readState(),spec);
+  $("#stepsTotal").innerHTML = ready
+    ? "Для состава из расчёта выше цепочка занимает <b>"+ready.days+" "+
+      plural(ready.days,"рабочий день","рабочих дня","рабочих дней")+
+      "</b> — монтаж заканчивается "+dateRu(ready.date)+"."
+    : "";
+}
+
+function zoneUnitLabel(z){
+  if(z.id==="open")   return "за рабочее место";
+  if(z.id==="cab")    return "за кабинет";
+  if(z.id==="perego") return "за переговорную";
+  if(z.id==="arhiv")  return "за секцию";
+  return "за зону";
+}
+
+function zonePrice(z){
+  /* цена «от» считается из состава зоны по базовому классу — не пишется руками */
+  var sum=0;
+  z.set.forEach(function(p){ sum+=ITEMS[p[0]].price.base*p[1] });
+  return sum;
+}
+function zoneMake(z){
+  var m=0;
+  z.set.forEach(function(p){ if(ITEMS[p[0]].make>m) m=ITEMS[p[0]].make });
+  return m;
+}
+
+function renderCats(){
+  $("#catsOut").innerHTML=ZONES.map(function(z){
+    var items=z.set.map(function(p){
+      var it=ITEMS[p[0]];
+      var q=p[1]<1?"1 на "+Math.round(1/p[1]):String(p[1]);
+      return "<li>"+it.name+" — "+q+"</li>";
+    }).join("");
+    return '<div class="cat"><h3>'+z.name+"</h3>"+
+      '<p class="small">'+z.hint+"</p>"+
+      "<ul>"+items+"</ul>"+
+      '<div class="cat-foot"><span class="small">от, '+zoneUnitLabel(z)+
+      "<br>производство "+zoneMake(z)+" "+plural(zoneMake(z),"день","дня","дней")+
+      '</span><b>'+rub(zonePrice(z))+"</b></div></div>";
+  }).join("");
+}
+
+/* план объекта рисуется по параметрам, у каждого объекта свои */
+function objPlanSvg(p){
+  var W=440,H=190,x0=10,y0=10,x1=430,y1=180;
+  var roomsW = p.rooms.length?110:0;
+  var bottomH = p.bottom.length?42:0;
+  var openR = {x:x0,y:y0,w:(x1-x0)-roomsW,h:(y1-y0)-bottomH};
+  var perRow=Math.ceil(p.seats/p.rows);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="План расстановки, '+
+        p.seats+' рабочих мест">';
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+
+     '" fill="#FBFAF6" stroke="#1C1B18" stroke-width="2.4"/>';
+
+  /* столов рисуем ровно столько, сколько мест заявлено у объекта.
+     Подписи зоны отведена своя полоса сверху: раньше она ложилась
+     поверх нижнего ряда столов. */
+  var capH=15;
+  var cw=openR.w/perRow, ch=(openR.h-capH)/p.rows;
+  var dw=Math.max(14,cw-12), dh=Math.min(20,ch-16);
+  var left=p.seats;
+  for(var r=0;r<p.rows&&left>0;r++){
+    for(var c=0;c<perRow&&left>0;c++,left--){
+      var dx=openR.x+c*cw+(cw-dw)/2, dy=openR.y+capH+r*ch+(ch-dh)/2;
+      s+='<rect x="'+dx.toFixed(1)+'" y="'+dy.toFixed(1)+'" width="'+dw.toFixed(1)+
+         '" height="'+dh.toFixed(1)+'" fill="#E3DED2" stroke="#4A4740" stroke-width="1"/>';
+      s+='<circle cx="'+(dx+dw/2).toFixed(1)+'" cy="'+(dy-4).toFixed(1)+
+         '" r="3.4" fill="#C9622A" opacity=".7"/>';
+    }
+  }
+  s+='<text x="'+(openR.x+8)+'" y="'+(openR.y+11)+
+     '" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#7A756B">OPEN SPACE · '+
+     p.seats+" МЕСТ</text>";
+
+  /* комнаты справа */
+  if(p.rooms.length){
+    var rh=(y1-y0)/p.rooms.length, rx=x1-roomsW;
+    s+='<line x1="'+rx+'" y1="'+y0+'" x2="'+rx+'" y2="'+y1+'" stroke="#1C1B18" stroke-width="1.6"/>';
+    p.rooms.forEach(function(nm,i){
+      var ry=y0+i*rh;
+      if(i) s+='<line x1="'+rx+'" y1="'+ry+'" x2="'+x1+'" y2="'+ry+
+               '" stroke="#1C1B18" stroke-width="1.6"/>';
+      s+='<rect x="'+(rx+16)+'" y="'+(ry+rh/2-9)+'" width="'+(roomsW-32)+
+         '" height="18" fill="#E3DED2" stroke="#4A4740" stroke-width="1"/>';
+      s+='<text x="'+(rx+8)+'" y="'+(ry+16)+
+         '" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#7A756B">'+
+         nm.toUpperCase()+"</text>";
+    });
+  }
+  /* комнаты снизу */
+  if(p.bottom.length){
+    var by=y1-bottomH, bw=(x1-x0-roomsW)/p.bottom.length;
+    s+='<line x1="'+x0+'" y1="'+by+'" x2="'+(x1-roomsW)+'" y2="'+by+
+       '" stroke="#1C1B18" stroke-width="1.6"/>';
+    p.bottom.forEach(function(nm,i){
+      var bx=x0+i*bw;
+      if(i) s+='<line x1="'+bx+'" y1="'+by+'" x2="'+bx+'" y2="'+y1+
+               '" stroke="#1C1B18" stroke-width="1.6"/>';
+      s+='<rect x="'+(bx+12)+'" y="'+(by+16)+'" width="'+(bw-24)+
+         '" height="14" fill="#E3DED2" stroke="#4A4740" stroke-width="1"/>';
+      s+='<text x="'+(bx+8)+'" y="'+(by+12)+
+         '" font-family="ui-monospace,Consolas,monospace" font-size="9" fill="#7A756B">'+
+         nm.toUpperCase()+"</text>";
+    });
+  }
+  return s+"</svg>";
+}
+
+function renderObjs(){
+  $("#objsOut").innerHTML=OBJECTS.map(function(o){
+    return '<article class="obj">'+
+      '<div class="obj-plan">'+objPlanSvg(o.plan)+"</div>"+
+      "<div><h3>"+o.name+'</h3><p class="small">'+o.city+" · "+o.zones+"</p></div>"+
+      '<div class="obj-facts">'+
+        '<div><span class="k">Площадь</span><span class="v">'+o.area+'</span></div>'+
+        '<div><span class="k">Мест</span><span class="v">'+o.seats+'</span></div>'+
+        '<div><span class="k">Срок, дн.</span><span class="v">'+o.days+'</span></div>'+
+        '<div><span class="k">Класс</span><span class="v" style="font-size:14px">'+o.cls+'</span></div>'+
+      "</div>"+
+      '<p style="font-size:14px;color:var(--ink-2)">'+o.note+"</p>"+
+      "</article>";
+  }).join("");
+}
+
+function renderFaq(){
+  $("#faqOut").innerHTML=FAQ.map(function(f,i){
+    return "<details"+(i===0?" open":"")+"><summary>"+f.q+"</summary>"+
+      '<div class="a">'+f.a.map(function(p){return "<p>"+p+"</p>"}).join("")+
+      "</div></details>";
+  }).join("");
+}
+
+/* ---------- карточка допуска ---------- */
+function renderPassPickers(){
+  $("#passItem").innerHTML=Object.keys(ITEMS).map(function(id){
+    return '<option value="'+id+'">'+ITEMS[id].name+"</option>";
+  }).join("");
+  $("#passClass").innerHTML=CLASSES.map(function(c){
+    return '<option value="'+c.id+'"'+(c.id==="std"?" selected":"")+">"+c.name+"</option>";
+  }).join("");
+}
+
+function renderPass(){
+  var id=$("#passItem").value, cls=$("#passClass").value, it=ITEMS[id];
+  var ok=it.noGisp.indexOf(cls)===-1;
+  var h="";
+
+  h+= ok
+    ? '<div class="note note--ok"><b>Проходит.</b> Позиция включена в реестр '+
+      "российской промышленной продукции, происхождение подтверждается реестровой "+
+      "записью. Уведомление в Минпромторг заказчику направлять не нужно.</div>"
+    : '<div class="note note--warn"><b>Не проходит.</b> В этом классе позиция '+
+      "везётся из-за рубежа и реестровой записи не имеет. По правилу «третий лишний» "+
+      "заявка с ней отклоняется, если подан российский аналог. Для закупки возьмите "+
+      "класс «Стандарт» — то же назначение, запись в реестре есть.</div>";
+
+  h+='<div class="pass-doc">'+
+     '<div><span class="k">Реестр ГИСП</span><span class="mono">'+
+       (ok?it.gisp:"записи нет")+"</span></div>"+
+     '<div><span class="k">Стандарт</span><span>ГОСТ 16371-2014, мебель. Общие технические условия</span></div>'+
+     '<div><span class="k">Цена, ед.</span><span class="mono">'+rub(it.price[cls])+" за "+it.unit+"</span></div>"+
+     '<div><span class="k">Производство</span><span>'+it.make+" "+
+       plural(it.make,"рабочий день","рабочих дня","рабочих дней")+"</span></div>"+
+     '<div><span class="k">Документы</span><span>'+
+       (ok?"СТ-1, паспорт изделия, декларация ТР ТС 025/2012, выписка из реестра"
+          :"паспорт изделия, декларация ТР ТС 025/2012")+"</span></div>"+
+     "</div>";
+
+  h+='<p class="calc-sub" style="margin-top:18px">Строки для техзадания по ст. 33 44-ФЗ</p>';
+  h+='<div class="tz-lines">'+it.tz.map(function(l,i){return (i+1)+". "+l}).join("\n")+"</div>";
+  $("#passOut").innerHTML=h;
+}
+
+/* ---------- заявка ---------- */
+function renderRecap(st,spec,ready){
+  var zones=[];
+  ZONES.forEach(function(z){
+    var q=zoneQty(z,st);
+    if(q<=0) return;
+    zones.push(z.id==="resep"||z.id==="kuhnya" ? z.name : z.name+" — "+q);
+  });
+  var cls=CLASSES.filter(function(c){return c.id===st.cls})[0];
+
+  $("#leadRecap").innerHTML=
+    '<div class="r"><span class="k">Штат</span><span class="v">'+st.staff+" "+
+      plural(st.staff,"сотрудник","сотрудника","сотрудников")+"</span></div>"+
+    '<div class="r"><span class="k">Площадь</span><span class="v">'+
+      (st.area?m2(st.area):"не указана")+"</span></div>"+
+    '<div class="r"><span class="k">Зоны</span><span class="v">'+
+      (zones.length?zones.join("; "):"не выбраны")+"</span></div>"+
+    '<div class="r"><span class="k">Класс</span><span class="v">'+cls.name+"</span></div>"+
+    '<div class="r"><span class="k">Позиций</span><span class="v">'+spec.rows.length+
+      ", "+num(spec.units)+" "+plural(spec.units,"единица","единицы","единиц")+"</span></div>"+
+    '<div class="r"><span class="k">Сумма</span><span class="v">'+
+      (spec.total?rub(spec.total):"—")+"</span></div>"+
+    '<div class="r"><span class="k">Готовность</span><span class="v">'+
+      (ready?dateRu(ready.date):"—")+"</span></div>";
+}
+
+function setErr(sel,msg){
+  var f=$('[data-f="'+sel+'"]'), e=$(".err",f);
+  if(msg){ f.classList.add("is-bad"); e.textContent=msg; e.hidden=false }
+  else   { f.classList.remove("is-bad"); e.textContent=""; e.hidden=true }
+  return !msg;
+}
+
+function validateLead(){
+  var ok=true;
+  var org=$("#fOrg").value.trim(), name=$("#fName").value.trim();
+  var tel=$("#fTel").value.trim(), mail=$("#fMail").value.trim();
+
+  ok = setErr("org", org.length>=2?"":"Впишите название организации — счёт выставляется на юрлицо") && ok;
+  ok = setErr("name", name.length>=2?"":"Как к вам обращаться") && ok;
+  ok = setErr("tel", tel.replace(/\D/g,"").length>=10?"":"Телефон из 10 цифр и больше — иначе не дозвонимся по замеру") && ok;
+  ok = setErr("mail", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)?"":"Смета уходит на почту, проверьте адрес") && ok;
+  ok = setErr("agree", $("#fAgree").checked?"":"Без согласия не сможем прислать смету") && ok;
+  return ok;
+}
+
+function submitLead(e){
+  e.preventDefault();
+  if(!validateLead()){
+    var bad=$(".field.is-bad, .agree.is-bad");
+    if(bad){
+      var inp=bad.querySelector("input,textarea");
+      if(inp) inp.focus();
+      bad.scrollIntoView({block:"center",behavior:"smooth"});
+    }
+    return;
+  }
+  var st=readState(), spec=buildSpec(st), ready=calcReady(st,spec);
+  var form=$("#leadForm");
+  form.innerHTML=
+    '<div class="form-ok"><span class="tag tag--ok">заявка принята</span>'+
+    "<h3>Смета уйдёт на "+$("#fMail").value.trim()+"</h3>"+
+    '<p style="font-size:15px;color:var(--ink-2)">В письме — спецификация на '+
+      spec.rows.length+" "+plural(spec.rows.length,"позицию","позиции","позиций")+
+      " на сумму "+(spec.total?rub(spec.total):"—")+
+      (ready?" и дата монтажа "+dateRu(ready.date):"")+
+      ". Менеджер напишет в течение двух часов в рабочее время и предложит "+
+      "время замера.</p>"+
+    '<p class="small">Номер обращения '+
+      ("З-"+String(Date.now()).slice(-6))+" — назовите его, если позвоните первым.</p>"+
+    "</div>";
+  form.scrollIntoView({block:"center",behavior:"smooth"});
+}
+
+/* ---------- пересчёт ---------- */
+function render(){
+  var st=readState();
+  var spec=buildSpec(st);
+  var ready=calcReady(st,spec);
+  renderSanpin(sanpinCheck(st));
+  renderSpec(st,spec,ready);
+  renderRecap(st,spec,ready);
+  var t=$("#stepsTotal");
+  if(t) t.innerHTML = ready
+    ? "Для состава из расчёта выше цепочка занимает <b>"+ready.days+" "+
+      plural(ready.days,"рабочий день","рабочих дня","рабочих дней")+
+      "</b> — монтаж заканчивается "+dateRu(ready.date)+"."
+    : "Выберите хотя бы одну зону в расчёте — покажем дату.";
+}
+
+/* ---------- события ---------- */
+function bind(){
+  $$('[data-step]').forEach(function(b){
+    b.addEventListener("click",function(){
+      var p=b.getAttribute("data-step").split(":");
+      var inp=document.getElementById(p[0]);
+      var min=parseInt(inp.min,10), max=parseInt(inp.max,10);
+      var v=clampInt(inp.value,min,max,min)+parseInt(p[1],10);
+      inp.value=Math.max(min,Math.min(max,v));
+      render();
+    });
+  });
+  $$("#calcForm input").forEach(function(i){
+    i.addEventListener("input",render);
+    i.addEventListener("change",render);
+  });
+  $("#calcForm").addEventListener("submit",function(e){e.preventDefault()});
+
+  $("#passItem").addEventListener("change",renderPass);
+  $("#passClass").addEventListener("change",renderPass);
+
+  $("#toForm").addEventListener("click",function(){
+    document.getElementById("zayavka").scrollIntoView({behavior:"smooth",block:"start"});
+    setTimeout(function(){var f=$("#fOrg"); if(f) f.focus()},400);
+  });
+
+  $("#leadForm").addEventListener("submit",submitLead);
+  $$("#leadForm input,#leadForm textarea").forEach(function(i){
+    i.addEventListener("input",function(){
+      var f=i.closest("[data-f]");
+      if(f&&f.classList.contains("is-bad")) validateLead();
+    });
+  });
+}
+
+function init(){
+  renderClasses();
+  renderNorms();
+  renderSteps();
+  renderCats();
+  renderObjs();
+  renderFaq();
+  renderPassPickers();
+  renderPass();
+  bind();
+  render();
+}
+
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
+else init();
+
+/* объявления внутри IIFE в window не попадают — выкладываем для тестов явно */
+window.APP={readState:readState,buildSpec:buildSpec,calcReady:calcReady,
+            sanpinCheck:sanpinCheck,zoneQty:zoneQty,zonePrice:zonePrice,
+            zoneMake:zoneMake,addWorkdays:addWorkdays,render:render,
+            validateLead:validateLead,plural:plural,objPlanSvg:objPlanSvg};
+})();
+</script>
+</body>
+</html>
